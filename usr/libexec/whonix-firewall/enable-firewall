@@ -64,7 +64,16 @@ firewall_lockdown() {
   ## applies nothing, never a half-built ruleset.
   ## Always the real nft, never overridable from the environment. For a dry
   ## run use: whonix_firewall --dry-run
-  nft --file "${firewall_lockdown_nft}"
+  if nft --file "${firewall_lockdown_nft}"; then
+    return 0
+  fi
+  ## The ruleset keeps existing chains, so it cannot load if one of them has
+  ## another hook or priority. Replace the table, still in a single transaction:
+  ## blocking everything matters more than packets already in flight.
+  {
+    printf '%s\n' 'add table inet filter' 'delete table inet filter'
+    cat -- "${firewall_lockdown_nft}"
+  } | nft --file -
 }
 
 on_failure() {
