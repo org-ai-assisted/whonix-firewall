@@ -12,6 +12,8 @@ include <tunables/global>
 
 }
 ## TODO: disable complain mode
+## Not covered by the rules yet: sudo asking for a password in reloadfirewall, and
+## the editor started by firewall30default and firewall50user.
 
 
 /usr/libexec/whonix-firewall/** flags=(attach_disconnected,complain) {
