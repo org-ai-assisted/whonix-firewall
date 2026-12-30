@@ -1,0 +1,44 @@
+#!/usr/sbin/nft -f
+
+## Copyright (C) 2026 - 2026 ENCRYPTED SUPPORT LLC <adrelanos@whonix.org>
+## See the file COPYING for copying conditions.
+
+## Ruleset of Whonix-Gateway until sdwdate has set the clock: only Tor may
+## connect to the outside, and only sdwdate may use Tor over the network.
+## Loaded by usr/libexec/whonix-firewall/timesync-gate, replaced by the full
+## firewall.
+##
+## Flush, not delete, and only inet filter: see lockdown.nft.
+## Every chain ends with a rule that blocks, for the reason explained there.
+##
+## Not covered: Tor's unix domain socket /run/tor/socks, and a SocksPort added
+## by the user outside of the ports below.
+
+add table inet filter
+flush table inet filter
+
+add chain inet filter input { type filter hook input priority 0; policy drop; }
+add chain inet filter forward { type filter hook forward priority 0; policy drop; }
+add chain inet filter output { type filter hook output priority 0; policy drop; }
+
+add rule inet filter input iifname "lo" counter accept
+## Not simply all established connections: those of Whonix-Workstation have to
+## stop as well when the clock becomes unreliable, i.e. on suspend.
+add rule inet filter input ct direction reply ct state established,related counter accept
+add rule inet filter input icmpv6 type { nd-router-advert, nd-neighbor-solicit, nd-neighbor-advert } counter accept
+add rule inet filter input counter drop
+
+add rule inet filter forward counter drop
+
+add rule inet filter output meta skuid "debian-tor" counter accept
+add rule inet filter output icmpv6 type { nd-router-solicit, nd-neighbor-solicit, nd-neighbor-advert } counter accept
+## SOCKS_PORT_SDWDATE
+add rule inet filter output oifname "lo" meta skuid "sdwdate" tcp dport 9108 counter accept
+## The other SocksPorts, TransPorts and DnsPorts of Tor.
+## Only the original direction: a program may use one of these ports as its own
+## source port, and has to get the answers to it.
+add rule inet filter output oifname "lo" ct direction original tcp dport { 5300, 5400, 9040, 9041, 9050, 9100-9229 } counter reject with tcp reset
+add rule inet filter output oifname "lo" ct direction original udp dport { 5300, 5400 } counter reject
+## Local programs need localhost, for example the Tor control port.
+add rule inet filter output oifname "lo" counter accept
+add rule inet filter output counter reject

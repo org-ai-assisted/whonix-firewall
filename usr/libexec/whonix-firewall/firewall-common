@@ -29,7 +29,6 @@ common_variables_defaults_pre(){
   source_only=""
   dry_run=""
   info_enabled=""
-  firewall_mode_cli=""
 }
 common_variables_defaults_pre
 
@@ -68,7 +67,6 @@ common_variables_defaults_post(){
   [ -n "${NO_REJECT_INVALID_OUTGOING_PACKAGES:-}" ] || NO_REJECT_INVALID_OUTGOING_PACKAGES=""
   [ -n "${VPN_INTERFACE:-}" ] || VPN_INTERFACE="tun0"
   [ -n "${firewall_allow_udp:-}" ] || firewall_allow_udp=""
-  [ -n "${firewall_mode:-}" ] || firewall_mode="full"
   [ -n "${outgoing_allow_ip_list:-}" ] || outgoing_allow_ip_list=""
 
   ## Socks Ports for per application circuits.
@@ -143,8 +141,6 @@ usage() {
  -s, --source              only source the script
  -n, --dry-run             dry-run, do not load new script
  -i, --info                print informational messages
- -m, --mode full|timesync-fail-closed
-                           override firewall mode for this run
  -h, --help                print this help message"
 }
 
@@ -163,16 +159,6 @@ get_options(){
       -i | --info)
         info_enabled=1
         shift 1
-        ;;
-      -m | --mode)
-        if [ "${2-}" = "full" ] || [ "${2-}" = "timesync-fail-closed" ]; then
-          firewall_mode_cli="${2}"
-          shift 2
-        else
-          printf '%s\n' "ERROR: --mode requires 'full' or 'timesync-fail-closed'" >&2
-          usage
-          exit 1
-        fi
         ;;
       "")
         break
@@ -216,6 +202,12 @@ source_config_folder() {
     source "${i}"
   done
   shopt -u nullglob
+
+  ## Ignoring this setting would silently unblock networking.
+  if [ "${firewall_mode:-}" = "timesync-fail-closed" ]; then
+    output_cmd "ERROR: Remove firewall_mode=timesync-fail-closed from the configuration. Use instead: systemctl enable whonix-firewall-timesync.path" >&2
+    error_handler
+  fi
 }
 
 write_nft_script() {
@@ -276,50 +268,6 @@ output_cmd() {
 
 output_trim() {
   printf '%s\n' "${1}" | tr -s "\n" " " | sed -e "s/^ //" -e "s/ $//"
-}
-
-firewall_mode_detection() {
-  ## firewall_mode: user configuration setting.
-  ##   "full" (default) - Full network access.
-  ##   "timesync-fail-closed" - Restrict network until sdwdate succeeds.
-  ##
-  ## firewall_mode_cli: --mode CLI override. Takes precedence over config.
-  ##
-  ## firewall_mode_detected: internal runtime state determined here.
-  ##   All firewall rules check this variable, not firewall_mode.
-
-  ## CLI --mode takes precedence over config file setting.
-  if [ -n "${firewall_mode_cli}" ]; then
-    firewall_mode="${firewall_mode_cli}"
-  fi
-
-  if [ "${firewall_mode}" = "timesync-fail-closed" ]; then
-    ## User opted in to timesync-fail-closed mode.
-    ## Detect actual runtime state based on sdwdate status files.
-    if [ -e /run/sdwdate/first_success ]; then
-      firewall_mode_detected=full
-      output_cmd "OK: (/run/sdwdate/first_success exists.)"
-    elif [ -e /run/sdwdate/success ]; then
-      firewall_mode_detected=full
-      output_cmd "OK: (/run/sdwdate/success exists.)"
-    else
-      ## sdwdate has not yet succeeded.
-      firewall_mode_detected=timesync-fail-closed
-    fi
-  elif [ "${firewall_mode}" = "full" ]; then
-    firewall_mode_detected=full
-  else
-    output_cmd "ERROR: firewall_mode must be 'full' or 'timesync-fail-closed', got '${firewall_mode}'."
-    error_handler
-  fi
-
-  if [ "${firewall_mode_detected}" = "timesync-fail-closed" ]; then
-    output_cmd "OK: Running in timesync-fail-closed mode."
-    output_cmd "OK: (Only local Tor control port connections and torified sdwdate allowed.)"
-  else
-    output_cmd "OK: Running in full mode."
-    output_cmd "OK: (Full torified network access allowed.)"
-  fi
 }
 
 nft_reject_invalid_outgoing_packages() {
@@ -472,11 +420,6 @@ nft_input_rules_gateway() {
     fi
   done
 
-  if [ "${firewall_mode_detected}" = "timesync-fail-closed" ]; then
-    true "timesync-fail-closed mode, skipping rest of function ${FUNCNAME[0]}"
-    return 0
-  fi
-
   for ext_if_item in ${EXT_IF}; do
     ## Allow incoming DIRPORT connections for an optional Tor relay.
     ## DISABLED BY DEFAULT.
@@ -625,11 +568,6 @@ nft_forward_gateway() {
 }
 
 qubes_gateway() {
-  if [ "${firewall_mode_detected}" = "timesync-fail-closed" ]; then
-    true "timesync-fail-closed mode, skipping rest of function ${FUNCNAME[0]}"
-    return 0
-  fi
-
   if [ -e /run/qubes/this-is-netvm ] || [ -e /run/qubes/this-is-proxyvm ]; then
     ## The same for squid from qubes-updates-cache, which runs as user vm-updates.
     if getent passwd vm-updates > /dev/null; then

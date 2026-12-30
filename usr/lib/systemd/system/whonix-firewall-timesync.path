@@ -1,0 +1,25 @@
+## Copyright (C) 2026 - 2026 ENCRYPTED SUPPORT LLC <adrelanos@whonix.org>
+## See the file COPYING for copying conditions.
+
+#### meta start
+#### project Whonix
+#### category time and firewall
+#### description
+## Blocks networking until sdwdate has set the clock. Disabled by default.
+##
+## Enabling this unit is the setting: <code>whonix_firewall</code> then loads
+## the time sync gate instead of the full firewall for as long as
+## <code>/run/sdwdate/first_success</code> does not exist. So the gate cannot
+## be in use without the unit that lifts it.
+#### meta end
+
+[Unit]
+Description=Whonix firewall time sync gate
+Documentation=https://www.whonix.org/wiki/Network_Time_Synchronization
+
+[Path]
+PathExists=/run/sdwdate/first_success
+
+[Install]
+WantedBy=multi-user.target
+WantedBy=sysmaint-boot.target

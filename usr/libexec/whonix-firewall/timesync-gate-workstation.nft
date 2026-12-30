@@ -1,0 +1,38 @@
+#!/usr/sbin/nft -f
+
+## Copyright (C) 2026 - 2026 ENCRYPTED SUPPORT LLC <adrelanos@whonix.org>
+## See the file COPYING for copying conditions.
+
+## Ruleset of Whonix-Workstation until sdwdate has set the clock: only sdwdate
+## may connect to a SocksPort of Whonix-Gateway.
+## Loaded by usr/libexec/whonix-firewall/timesync-gate, replaced by the full
+## firewall.
+##
+## Flush, not delete, and only inet filter: see lockdown.nft.
+## Every chain ends with a rule that blocks, for the reason explained there.
+
+add table inet filter
+flush table inet filter
+
+add chain inet filter input { type filter hook input priority 0; policy drop; }
+add chain inet filter forward { type filter hook forward priority 0; policy drop; }
+add chain inet filter output { type filter hook output priority 0; policy drop; }
+
+add rule inet filter input iifname "lo" counter accept
+add rule inet filter input ct direction reply ct state established,related counter accept
+add rule inet filter input icmpv6 type { nd-router-advert, nd-neighbor-solicit, nd-neighbor-advert } counter accept
+add rule inet filter input counter drop
+
+add rule inet filter forward counter drop
+
+## The forwarders on localhost connect to Whonix-Gateway as another user than
+## sdwdate, so this opens no way to Tor.
+add rule inet filter output oifname "lo" counter accept
+add rule inet filter output icmpv6 type { nd-router-solicit, nd-neighbor-solicit, nd-neighbor-advert } counter accept
+## SOCKS_PORT_SDWDATE
+add rule inet filter output meta skuid "sdwdate" tcp dport 9108 counter accept
+## CONTROL_PORT_FILTER_PROXY_PORT of Whonix-Gateway. Only private addresses,
+## since Whonix-Gateway would send a connection to any other one over Tor.
+add rule inet filter output ip daddr { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16 } tcp dport 9051 counter accept
+add rule inet filter output ip6 daddr { fc00::/7, fe80::/10 } tcp dport 9051 counter accept
+add rule inet filter output counter reject

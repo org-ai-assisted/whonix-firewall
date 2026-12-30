@@ -1,0 +1,23 @@
+## Copyright (C) 2026 - 2026 ENCRYPTED SUPPORT LLC <adrelanos@whonix.org>
+## See the file COPYING for copying conditions.
+
+#### meta start
+#### project Whonix
+#### category time and firewall
+#### description
+## Replaces the time sync gate with the full firewall. Started by
+## <code>whonix-firewall-timesync.path</code>, once sdwdate has set the clock.
+#### meta end
+
+[Unit]
+Description=Whonix firewall after time sync
+Documentation=https://www.whonix.org/wiki/Network_Time_Synchronization
+
+[Service]
+Type=oneshot
+## The path unit would start this again and again if it did not stay active, or
+## failed. A failure shows up in whonix-firewall.service.
+## timesync-gate stops this unit, so that the next time sync starts it again.
+RemainAfterExit=yes
+## try-restart: a firewall that failed to load has to stay locked down.
+ExecStart=-/usr/bin/systemctl --no-pager try-restart whonix-firewall.service

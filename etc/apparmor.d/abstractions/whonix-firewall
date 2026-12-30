@@ -33,8 +33,6 @@
   /{,usr/}bin/touch mrix,
   /{,usr/}bin/systemctl mrix,
   /{,usr/}bin/id mrix,
-  /{,usr/}bin/inotifywait mrix,
-  /{,usr/}bin/mkfifo mrix,
   /{,usr/}bin/sudo mrix,
   /{,usr/}bin/tee mrix,
   /{,usr/}bin/tr mrix,
@@ -73,6 +71,11 @@
   owner /etc/whonix_firewall.d/{,*} r,
   owner /usr/local/etc/whonix_firewall.d/{,*} r,
   /usr/local/etc/safe-rm.conf r,
+
+  ## systemctl is-enabled. Without these, it silently reports 'disabled', and
+  ## whonix_firewall would not load the time sync gate.
+  /{etc,run,usr/lib,usr/local/lib}/systemd/system{,.control,.attached}/{,**} r,
+  /run/systemd/{generator,generator.early,generator.late,transient}/{,**} r,
 
   @{PROC}/{filesystems,sys/kernel/random/boot_id,sys/kernel/seccomp/actions_avail} r,
   @{PROC}/@{pid}/{,environ,loginuid,sched,stat,fd/} r,
