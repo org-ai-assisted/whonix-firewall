@@ -9,4 +9,4 @@ dist-ai-tests:
   ## firewall-common sources helper-scripts.
   helper-scripts: true
   ## sudo: the runner denies unprivileged user namespaces.
-  apt-packages: "nftables sudo"
+  apt-packages: "iproute2 jq nftables sudo"
