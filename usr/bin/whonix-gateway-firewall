@@ -384,9 +384,9 @@ nft_output() {
         ## succeed and firewall_mode_detected could never change to 'full'.
         continue
       fi
-      ${nftables_cmd} add rule inet filter output ip daddr 127.0.0.1 tcp dport "${socks_port_item}" counter reject
-      ## TODO: IPv6 test
-      ${nftables_cmd} add rule inet filter output ip6 daddr ::1 tcp dport "${socks_port_item}" counter reject
+      ## Not a plain reject: over IPv6, a local program notices that only after one second.
+      ${nftables_cmd} add rule inet filter output ip daddr 127.0.0.1 tcp dport "${socks_port_item}" counter reject with tcp reset
+      ${nftables_cmd} add rule inet filter output ip6 daddr ::1 tcp dport "${socks_port_item}" counter reject with tcp reset
     done
   fi
 
