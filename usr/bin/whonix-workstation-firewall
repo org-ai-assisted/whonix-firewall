@@ -269,7 +269,11 @@ nft_output() {
   ${nftables_cmd} add rule inet filter output oifname "lo" counter accept
 
   ## Accept ICMPv6 neighbor discovery. IPv6 to the gateway requires it in all modes.
-  ${nftables_cmd} add rule inet filter output icmpv6 type "{ nd-router-solicit, nd-router-advert, nd-neighbor-solicit, nd-neighbor-advert, nd-redirect }" counter accept
+  ## Not the messages of a router:
+  ## "A host MUST NOT send Router Advertisement messages at any time."
+  ## "A host MUST NOT send Redirect messages."
+  ## -- https://www.rfc-editor.org/rfc/rfc4861
+  ${nftables_cmd} add rule inet filter output icmpv6 type "{ nd-router-solicit, nd-neighbor-solicit, nd-neighbor-advert }" counter accept
 
   ## Allow outgoing traffic on VPN interface,
   ## if TUNNEL_FIREWALL_ENABLE mode is enabled.
