@@ -52,6 +52,6 @@ if [ ! "${dry_run}" = "1" ]; then
   systemctl --no-pager --no-block start whonix-firewall-timesync.path
 fi
 
-output_cmd "OK: Networking is blocked until sdwdate has set the clock."
+output_cmd "OK: Networking of this ${role} is blocked until sdwdate has set the clock."
 output_cmd "OK: To unblock it now: systemctl disable --now whonix-firewall-timesync.path && systemctl restart whonix-firewall"
 end
