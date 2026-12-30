@@ -10,3 +10,6 @@ dist-ai-tests:
   helper-scripts: true
   ## sudo: the runner denies unprivileged user namespaces.
   apt-packages: "iproute2 jq nftables sudo"
+  ## Enforces the AppArmor profiles, which needs a Qubes VM.
+  allow-skip:
+    - whonix-firewall-tests-apparmor

@@ -20,15 +20,9 @@ include <tunables/global>
   include <abstractions/whonix-firewall>
   include <local/whonix-firewall>
 
-  /usr/bin/seq mrix,
-  /usr/sbin/nft mrix,
   owner /etc/iproute2/group r,
   owner /etc/iproute2/rt_realms r,
   owner /etc/ld.so.cache r,
   owner /etc/ld.so.preload r,
-  owner /usr/share/iproute2/rt_realms r,
-  owner /var/lib/whonix-firewall/ w,
-  owner /var/lib/whonix-firewall/firewall.nft r,
-  owner /var/lib/whonix-firewall/firewall.nft w,
 
 }

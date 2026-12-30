@@ -11,15 +11,25 @@
   capability setuid,
   capability sys_resource,
 
+  network netlink raw,
+
   ptrace read,
 
   /dev/pts/[0-9]* rw,
 
   /{,usr/}bin/bash mrix,
+  /{,usr/}bin/cat mrix,
   /{,usr/}bin/chown mrix,
   /{,usr/}bin/date mrix,
+  /{,usr/}bin/mkdir mrix,
   /{,usr/}bin/mktemp mrix,
+  /{,usr/}bin/qubesdb-cmd rix,
+  /{,usr/}bin/qubesdb-read rix,
   /{,usr/}bin/rm mrix,
+  /{,usr/}bin/safe-rm mrix,
+  /{,usr/}bin/sed mrix,
+  /{,usr/}bin/seq mrix,
+  /{,usr/}bin/sleep mrix,
   /{,usr/}bin/touch mrix,
   /{,usr/}bin/systemctl mrix,
   /{,usr/}bin/id mrix,
@@ -27,17 +37,27 @@
   /{,usr/}bin/mkfifo mrix,
   /{,usr/}bin/sudo mrix,
   /{,usr/}bin/tee mrix,
+  /{,usr/}bin/tr mrix,
+  /{,usr/}bin/wc mrix,
   /{,usr/}bin/getent mrix,
   /{,usr/}bin/whonix-{gateway,host,workstation}-firewall mrix,
   /{,usr/}bin/whonix_firewall mrix,
   /{,usr/}libexec/whonix-firewall/* mrix,
+  /{,usr/}sbin/nft mrix,
+  /{,usr/}sbin/unix_chkpwd mrix,
   /{,usr/}sbin/xtables-nft-multi mrix,
 
-  ## TODO
-  /{,usr/}bin/qubesdb-read rUx,
-  /{,usr/}bin/qubesdb-cmd rUx,
+  /usr/libexec/helper-scripts/** r,
+  /usr/libexec/pam-tmpdir/pam-tmpdir-helper mrix,
+  /usr/libexec/sudo/** mr,
+  /usr/share/iproute2/{group,rt_realms} r,
 
   /etc/group r,
+  /etc/motd{,.*} r,
+  /etc/safe-rm.conf r,
+  /etc/security/limits.conf r,
+  /etc/security/limits.d/{,*} r,
+  /etc/sudo.conf r,
   /etc/sudoers r,
   /etc/sudoers.d/{,*} r,
   /etc/gai.conf r,
@@ -52,10 +72,14 @@
   owner /etc/shadow r,
   owner /etc/whonix_firewall.d/{,*} r,
   owner /usr/local/etc/whonix_firewall.d/{,*} r,
+  /usr/local/etc/safe-rm.conf r,
 
-  @{PROC}/{filesystems,sys/kernel/random/boot_id} r,
-  @{PROC}/@{pid}/{,environ,sched,stat,fd/} r,
+  @{PROC}/{filesystems,sys/kernel/random/boot_id,sys/kernel/seccomp/actions_avail} r,
+  @{PROC}/@{pid}/{,environ,loginuid,sched,stat,fd/} r,
   owner @{PROC}/*/comm r,
+
+  owner /var/lib/whonix-firewall/ w,
+  owner /var/lib/whonix-firewall/firewall.nft rw,
 
   /run/log/journal/{,**} r,
   /var/log/journal/{,**} r,
@@ -69,4 +93,7 @@
   owner /run/updatesproxycheck/** rw,
   owner /run/utmp rk,
 
+  owner @{HOME}/.sudo_as_admin_successful rw,
+
   /tmp/tmp.* rw,
+  owner /tmp/user/{,[0-9]*/} rw,
