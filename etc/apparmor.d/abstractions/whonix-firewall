@@ -6,7 +6,6 @@
 
   capability audit_write,
   capability chown,
-  capability dac_read_search,
   capability net_admin,
   capability setgid,
   capability setuid,
