@@ -33,5 +33,8 @@ add rule inet filter output icmpv6 type { nd-router-solicit, nd-neighbor-solicit
 add rule inet filter output meta skuid "sdwdate" tcp dport { 9051, 9108 } counter accept
 ## The forwarder of the control port. Not for everyone: Whonix-Gateway sends a
 ## connection to any address but its own over Tor.
+## Deliberate, do not narrow: systemd-socket-proxyd runs as root, and the address
+## of Whonix-Gateway is not known here. It is a single port, and root can turn off
+## the gate anyway. Accepted: a root service without that right can use it, too.
 add rule inet filter output meta skuid "root" tcp dport 9051 counter accept
 add rule inet filter output counter reject
