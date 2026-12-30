@@ -25,16 +25,13 @@ add rule inet filter input counter drop
 
 add rule inet filter forward counter drop
 
-## The forwarders on localhost connect to Whonix-Gateway as another user than
-## sdwdate, so this opens no way to Tor.
+## The forwarders on localhost run as root, which opens no way to Tor: see below.
 add rule inet filter output oifname "lo" counter accept
 add rule inet filter output icmpv6 type { nd-router-solicit, nd-neighbor-solicit, nd-neighbor-advert } counter accept
 ## CONTROL_PORT_FILTER_PROXY_PORT and SOCKS_PORT_SDWDATE, to any address: the user
 ## may have changed the one of Whonix-Gateway.
 add rule inet filter output meta skuid "sdwdate" tcp dport { 9051, 9108 } counter accept
-## CONTROL_PORT_FILTER_PROXY_PORT for everyone else. Only WORKSTATION_DEST_SOCKSIFIED
-## and WORKSTATION_DEST_SOCKSIFIED_IPV6 of Whonix-Gateway: it sends a connection to
-## any other address over Tor, including private ones, which Tor maps to onions.
-add rule inet filter output ip daddr { 10.137.0.0/16, 10.138.0.0/16, 10.152.152.10 } tcp dport 9051 counter accept
-add rule inet filter output ip6 daddr { fd09:24ef:4179::a89:0/112, fd09:24ef:4179::a8a:0/112, fd19:c33d:88bc::10 } tcp dport 9051 counter accept
+## The forwarder of the control port. Not for everyone: Whonix-Gateway sends a
+## connection to any address but its own over Tor.
+add rule inet filter output meta skuid "root" tcp dport 9051 counter accept
 add rule inet filter output counter reject
