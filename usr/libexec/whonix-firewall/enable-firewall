@@ -70,10 +70,11 @@ firewall_lockdown() {
   ## The ruleset keeps existing chains, so it cannot load if one of them has
   ## another hook or priority. Replace the table, still in a single transaction:
   ## blocking everything matters more than packets already in flight.
-  {
-    printf '%s\n' 'add table inet filter' 'delete table inet filter'
-    cat -- "${firewall_lockdown_nft}"
-  } | nft --file -
+  ## Read the file first: without its rules, the transaction would only delete
+  ## the loaded firewall.
+  local lockdown_rules
+  lockdown_rules="$(cat -- "${firewall_lockdown_nft}")" || return 1
+  printf '%s\n' 'add table inet filter' 'delete table inet filter' "${lockdown_rules}" | nft --file -
 }
 
 on_failure() {
