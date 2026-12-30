@@ -3,31 +3,41 @@
 ## Copyright (C) 2026 - 2026 ENCRYPTED SUPPORT LLC <adrelanos@whonix.org>
 ## See the file COPYING for copying conditions.
 
-#### meta start
-#### project Whonix
-#### category networking and firewall
-#### description
-## Permits network bring-up if the firewall is already loaded: other packages
-## upgraded in the same run may restart the network before this package is
-## configured.
-#### meta end
+## DPKG_MAINTSCRIPT_* provided by the dpkg maintainer-script environment
+# shellcheck disable=SC2154
+
+## style-ok: no-strict - Debian package maintainer script.
+
+if [ -f /usr/libexec/helper-scripts/pre.bsh ]; then
+   source /usr/libexec/helper-scripts/pre.bsh
+fi
 
 set -o errexit
-set -o nounset
-set -o pipefail
-set -o errtrace
-shopt -s inherit_errexit
-shopt -s shift_verbose
-export LC_ALL=C
 
-if [ "$1" = "upgrade" ] && systemctl --quiet is-active whonix-firewall.service; then
+true "
+#####################################################################
+## INFO: BEGIN: ${DPKG_MAINTSCRIPT_PACKAGE} ${DPKG_MAINTSCRIPT_NAME} $*
+#####################################################################
+"
+
+if [ "$1" = "upgrade" ] \
+  && [ -x "$(type -P systemctl)" ] \
+  && systemctl --quiet is-active whonix-firewall.service; then
   mkdir --parents /run/anon-firewall
   touch /run/anon-firewall/network-permitted.status
 fi
 
-## config-package-dev snippets pipe into 'grep -q', which 'pipefail' breaks.
-set +o pipefail
-#DEBHELPER#
-set -o pipefail
+true "INFO: debhelper beginning here."
 
+#DEBHELPER#
+
+true "INFO: Done with debhelper."
+
+true "
+#####################################################################
+## INFO: END  : ${DPKG_MAINTSCRIPT_PACKAGE} ${DPKG_MAINTSCRIPT_NAME} $*
+#####################################################################
+"
+
+## Explicitly "exit 0", so eventually trapped errors can be ignored.
 exit 0

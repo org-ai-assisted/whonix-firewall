@@ -1,5 +1,5 @@
 ## shipped by helper-scripts
 whonix-firewall: desktop-command-not-in-package usr/libexec/helper-scripts/terminal-wrapper [usr/share/applications/whonix-reloadfirewall.desktop]
 
-## nft is the interpreter of nftables scripts, but lintian does not know it
+## nft is the right interpreter here
 whonix-firewall: unusual-interpreter /usr/sbin/nft [usr/libexec/whonix-firewall/lockdown.nft]

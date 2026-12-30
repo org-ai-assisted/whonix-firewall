@@ -238,7 +238,7 @@ status_files() {
     return 0
   fi
   ## Network bring-up units assert that this file exists, see:
-  ## /usr/lib/systemd/system/networking.service.d/30_whonix-gw-firewall-fail-closed.conf
+  ## /usr/lib/systemd/system/networking.service.d/30_whonix-firewall-fail-closed.conf
   mkdir --parents /run/anon-firewall
   touch /run/anon-firewall/network-permitted.status
   mkdir --parents /run/whonix_firewall

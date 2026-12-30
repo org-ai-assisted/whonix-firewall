@@ -39,12 +39,7 @@ shopt -s inherit_errexit
 shopt -s shift_verbose
 export LC_ALL=C
 
-## Static fail-closed ruleset, loaded as one atomic nft transaction.
-## Overridable so the regression test can point at a source checkout.
 firewall_lockdown_nft="${firewall_lockdown_nft:-/usr/libexec/whonix-firewall/lockdown.nft}"
-
-## Network bring-up units assert that this file exists. status_files() in
-## firewall-common creates it when the firewall itself was loaded.
 network_permitted_status=/run/anon-firewall/network-permitted.status
 
 failed_status_file_create() {
@@ -59,11 +54,7 @@ failed_status_file_create() {
 }
 
 firewall_lockdown() {
-  ## Load the static fail-closed ruleset in a single nft transaction, so the
-  ## drop policies atomically replace any still-loaded ruleset. A failed load
-  ## applies nothing, never a half-built ruleset.
-  ## Always the real nft, never overridable from the environment. For a dry
-  ## run use: whonix_firewall --dry-run
+  ## Load the fail-closed ruleset atomically.
   if nft --file "${firewall_lockdown_nft}"; then
     return 0
   fi
@@ -79,7 +70,6 @@ firewall_lockdown() {
 
 on_failure() {
   failed_status_file_create
-  ## A loaded lockdown drops all traffic, so interfaces may come up.
   if firewall_lockdown; then
     touch "${network_permitted_status}" || true
   else

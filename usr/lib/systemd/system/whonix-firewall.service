@@ -19,7 +19,7 @@
 ## <code>/run/anon-firewall/failed.status</code>.
 ##
 ## Creates <code>/run/anon-firewall/network-permitted.status</code> once the
-## firewall or its lockdown is loaded. Without it, the network stays down.
+## firewall or its lockdown is loaded. This allows the network to be accessed.
 #### meta end
 
 [Unit]

@@ -1,14 +1,9 @@
 #!/usr/sbin/nft -f
 
-## Copyright (C) 2012 - 2026 ENCRYPTED SUPPORT LLC <adrelanos@whonix.org>
+## Copyright (C) 2026 - 2026 ENCRYPTED SUPPORT LLC <adrelanos@whonix.org>
 ## See the file COPYING for copying conditions.
 
 ## Fail-closed lockdown ruleset.
-## Loaded as a single atomic nft transaction by on_failure() in
-## usr/libexec/whonix-firewall/enable-firewall. Loading one transaction keeps
-## any still-loaded ruleset in place until these drop policies replace it, so
-## there is never a window in which the gateway's own output traffic is
-## unfiltered.
 ##
 ## Only inet filter: its drop policies block all traffic whatever nat rules
 ## remain, and a failing nat operation (e.g. a table owned by another process)
