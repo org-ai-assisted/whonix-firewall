@@ -10,7 +10,8 @@ dist-ai-tests:
   helper-scripts: true
   ## sudo: the runner denies unprivileged user namespaces.
   ## debhelper, systemd: which units the package enables.
-  apt-packages: "debhelper iproute2 jq nftables sudo systemd"
+  ## systemd-container: suspend and resume in a container.
+  apt-packages: "debhelper iproute2 jq nftables sudo systemd systemd-container"
   ## Enforces the AppArmor profiles, which needs a Qubes VM.
   allow-skip:
     - whonix-firewall-tests-apparmor

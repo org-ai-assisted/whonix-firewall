@@ -56,6 +56,10 @@ After=systemd-modules-load.service
 Before=shutdown.target
 Conflicts=shutdown.target
 
+## Without it, systemd refuses the sixth start within 10 seconds, and the rules
+## loaded before stay: no gate on suspend, or no networking after time sync.
+StartLimitIntervalSec=0
+
 [Service]
 Type=oneshot
 RemainAfterExit=yes
