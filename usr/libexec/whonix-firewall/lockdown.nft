@@ -26,3 +26,9 @@ add table inet filter
 add chain inet filter input { type filter hook input priority 0; policy drop; }
 add chain inet filter forward { type filter hook forward priority 0; policy drop; }
 add chain inet filter output { type filter hook output priority 0; policy drop; }
+
+## The policies alone would let packets through while this ruleset replaces another:
+## the kernel applies 'policy drop' of a new chain only after its rules are in use.
+add rule inet filter input counter drop
+add rule inet filter forward counter drop
+add rule inet filter output counter drop
