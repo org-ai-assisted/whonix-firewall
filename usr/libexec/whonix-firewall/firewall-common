@@ -336,7 +336,7 @@ nft_reject_invalid_outgoing_packages() {
     ${nftables_cmd} add rule inet filter output tcp flags "&" "(syn|rst)" == "syn|rst" counter reject
 
     ## DROP PACKETS WITH INCOMING FRAGMENTS. THIS ATTACK ONCE RESULTED IN KERNEL PANICS
-    ## TODO: IPv6?
+    ## No such rule for IPv6, see nft_drop_invalid_incoming_packages.
     ${nftables_cmd} add rule inet filter output ip frag-off "&" 0x1fff != 0 counter reject
 
     ## DROP INCOMING MALFORMED XMAS PACKETS
@@ -358,7 +358,12 @@ nft_drop_invalid_incoming_packages() {
 
   ## DROP PACKETS WITH INCOMING FRAGMENTS. THIS ATTACK ONCE RESULTED IN KERNEL PANICS
   ${nftables_cmd} add rule inet filter input ip frag-off "&" 0x1fff != 0 counter drop
-  ## TODO: Useful for IPv6?
+  ## No such rule for IPv6: it would also drop fragmented traffic to ::1. Other
+  ## later fragments are dropped by 'ct state invalid' above, since conntrack
+  ## does not track a packet with a fragment offset:
+  ## "if (protoff < 0 || (frag_off & htons(~0x7)) != 0) {"
+  ## -- https://github.com/gregkh/linux/blob/fd7cfd39c88596fec816639ad83cbf3e9d316372/net/netfilter/nf_conntrack_core.c#L389
+  ## Tested by dist-ai, whonix-firewall-tests/packet_verdict_test.sh.
 
   ## DROP INCOMING MALFORMED XMAS PACKETS
   ${nftables_cmd} add rule inet filter input tcp flags "&" "(fin|syn|rst|psh|ack|urg)" "==" "fin|syn|rst|psh|ack|urg" counter drop
