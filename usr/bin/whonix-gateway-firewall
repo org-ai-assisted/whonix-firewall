@@ -20,8 +20,7 @@ set -o pipefail
 set -o errtrace
 shopt -s inherit_errexit
 shopt -s shift_verbose
-
-set -eu -o pipefail -o errtrace
+export LC_ALL=C
 
 # shellcheck source=../libexec/whonix-firewall/firewall-common
 source /usr/libexec/whonix-firewall/firewall-common
