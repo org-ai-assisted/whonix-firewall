@@ -16,7 +16,7 @@ override_dh_installchangelogs:
 
 ## Enabling whonix-firewall-timesync.path is an opt-in setting of the user.
 override_dh_installsystemd:
-	dh_installsystemd --exclude=whonix-firewall-timesync
+	dh_installsystemd whonix-firewall.service
 	dh_installsystemd --no-enable --no-start whonix-firewall-timesync.path whonix-firewall-timesync.service
 
 override_dh_install:

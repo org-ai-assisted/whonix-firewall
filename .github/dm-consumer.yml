@@ -9,7 +9,8 @@ dist-ai-tests:
   ## firewall-common sources helper-scripts.
   helper-scripts: true
   ## sudo: the runner denies unprivileged user namespaces.
-  apt-packages: "iproute2 jq nftables sudo"
+  ## debhelper, systemd: which units the package enables.
+  apt-packages: "debhelper iproute2 jq nftables sudo systemd"
   ## Enforces the AppArmor profiles, which needs a Qubes VM.
   allow-skip:
     - whonix-firewall-tests-apparmor
