@@ -53,7 +53,11 @@ case "$1" in
       touch /etc/whonix_firewall.d/50_user.conf || true
     fi
 
-    ## The package no longer has this unit, so debhelper leaves its symlink behind.
+    ## The package no longer has this unit, so debhelper leaves it running and its
+    ## symlink behind.
+    if [ -d /run/systemd/system ]; then
+      systemctl --no-pager stop whonix-firewall-restarter.service 2>/dev/null || true
+    fi
     if [ -x /usr/bin/deb-systemd-helper ]; then
       deb-systemd-helper purge whonix-firewall-restarter.service || true
     fi

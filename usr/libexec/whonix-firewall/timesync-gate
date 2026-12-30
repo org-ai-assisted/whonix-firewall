@@ -25,6 +25,9 @@ source /usr/libexec/whonix-firewall/firewall-common
 role="${1:?usage: timesync-gate gateway|workstation [options]}"
 shift
 get_options "$@"
+if [ "${source_only}" = "1" ]; then
+  exit 0
+fi
 
 source_config_folder
 common_variables_defaults_post
@@ -42,9 +45,11 @@ nft_load
 status_files
 
 ## Otherwise the unit might still be active from an earlier time sync, and the
-## path unit could not start it.
+## path unit could not start it. The path unit itself does not run yet if the user
+## enabled it without '--now'.
 if [ ! "${dry_run}" = "1" ]; then
   systemctl --no-pager --no-block stop whonix-firewall-timesync.service
+  systemctl --no-pager --no-block start whonix-firewall-timesync.path
 fi
 
 output_cmd "OK: Networking is blocked until sdwdate has set the clock."
