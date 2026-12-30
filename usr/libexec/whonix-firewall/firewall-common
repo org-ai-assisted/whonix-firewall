@@ -379,7 +379,7 @@ nft_prerouting_antispoof_gateway() {
   ## address, causing the gateway to bounce the response back to the malicious
   ## server over clearnet. Note that such an attack is not known to work even
   ## when this configuration is missing.
-  ${nftables_cmd} "add chain inet filter prerouting { type filter hook prerouting priority raw; }"
+  ${nftables_cmd} "add chain inet filter prerouting { type filter hook prerouting priority raw; policy accept; }"
   local antispoof_if_item antispoof_seen=""
   for antispoof_if_item in ${INT_IF} ${INT_TIF}; do
     if [[ " ${antispoof_seen} " == *" ${antispoof_if_item} "* ]]; then
