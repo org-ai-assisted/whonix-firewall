@@ -13,6 +13,10 @@
 Description=Whonix firewall after time sync
 Documentation=https://www.whonix.org/wiki/Network_Time_Synchronization
 
+## Without it, systemd refuses the sixth start within 10 seconds, the path unit
+## fails with it, and the network stays blocked.
+StartLimitIntervalSec=0
+
 [Service]
 Type=oneshot
 ## The path unit would start this again and again if it did not stay active, or
