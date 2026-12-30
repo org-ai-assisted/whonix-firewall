@@ -62,23 +62,14 @@ variables_defaults(){
 }
 
 nft_defaults(){
-  ## Flush old rules.
-  ## Using delete (not flush) to ensure a clean slate.
-  ## flush only removes rules but keeps chains intact,
-  ## which could leave stale chains from previous configurations.
-  ## delete removes the entire table including all chains.
-  ## Pattern: add (ensure exists) -> delete -> add (recreate empty).
+  ## Flush old rules. Not delete, see lockdown.nft.
   ${nftables_cmd} add table inet nat
   ${nftables_cmd} add table inet filter
   ${nftables_cmd} add table ip6 nat
 
-  ${nftables_cmd} delete table inet nat
-  ${nftables_cmd} delete table inet filter
-  ${nftables_cmd} delete table ip6 nat
-
-  ${nftables_cmd} add table inet nat
-  ${nftables_cmd} add table inet filter
-  ${nftables_cmd} add table ip6 nat
+  ${nftables_cmd} flush table inet nat
+  ${nftables_cmd} flush table inet filter
+  ${nftables_cmd} flush table ip6 nat
 
   ## Set secure defaults.
   ${nftables_cmd} "add chain inet filter input { type filter hook input priority 0; policy drop; }"

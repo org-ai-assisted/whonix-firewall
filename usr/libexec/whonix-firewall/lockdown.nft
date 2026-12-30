@@ -14,20 +14,22 @@
 ## remain, and a failing nat operation (e.g. a table owned by another process)
 ## would roll back the whole transaction, drop policies included.
 ##
-## add-before-delete ordering guarantees the table exists before it is
-## deleted, so no "delete ... || true" guard is needed within one transaction
-## (the same pattern /var/lib/whonix-firewall/firewall.nft uses).
+## Add before flush: flushing a table that does not exist would fail.
+##
+## Flush, not delete: when a chain gets deleted, the kernel lets packets that are
+## already on their way through the hooks pass.
+## "WRITE_ONCE(old->hooks[i].hook, accept_all);"
+## -- https://github.com/torvalds/linux/blob/7d0a66e4bb9081d75c82ec4957c50034cb0ea449/net/netfilter/core.c#L477
 
 add table inet filter
-delete table inet filter
-add table inet filter
+flush table inet filter
 
 ## Set secure defaults.
 add chain inet filter input { type filter hook input priority 0; policy drop; }
 add chain inet filter forward { type filter hook forward priority 0; policy drop; }
 add chain inet filter output { type filter hook output priority 0; policy drop; }
 
-## The policies alone would let packets through while this ruleset replaces another:
+## The policies alone would let packets through if the chains did not exist before:
 ## the kernel applies 'policy drop' of a new chain only after its rules are in use.
 ## "Fix this by deferring the policy until the transaction has been
 ## processed and all of the rules have been flagged as active."
