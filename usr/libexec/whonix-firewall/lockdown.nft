@@ -29,6 +29,9 @@ add chain inet filter output { type filter hook output priority 0; policy drop; 
 
 ## The policies alone would let packets through while this ruleset replaces another:
 ## the kernel applies 'policy drop' of a new chain only after its rules are in use.
+## "Fix this by deferring the policy until the transaction has been
+## processed and all of the rules have been flagged as active."
+## -- https://github.com/torvalds/linux/commit/66293c46c9314d2b3e80be829a48fed17a848146
 add rule inet filter input counter drop
 add rule inet filter forward counter drop
 add rule inet filter output counter drop
