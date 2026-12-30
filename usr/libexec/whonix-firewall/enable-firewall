@@ -40,11 +40,11 @@ shopt -s shift_verbose
 export LC_ALL=C
 
 firewall_lockdown_nft="${firewall_lockdown_nft:-/usr/libexec/whonix-firewall/lockdown.nft}"
-network_permitted_status=/run/anon-firewall/network-permitted.status
+network_permitted_status=/run/whonix_firewall/network-permitted.status
 
 failed_status_file_create() {
-  mkdir -p /run/anon-firewall || true
-  touch /run/anon-firewall/failed.status || true
+  mkdir -p /run/whonix_firewall || true
+  touch /run/whonix_firewall/failed.status || true
 
   ## Legacy.
   ## mkdir should not be required for Qubes-Whonix, just as a defensive action.

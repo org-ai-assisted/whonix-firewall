@@ -237,11 +237,10 @@ status_files() {
   if [ "${dry_run}" = "1" ]; then
     return 0
   fi
+  mkdir --parents /run/whonix_firewall
   ## Network bring-up units assert that this file exists, see:
   ## /usr/lib/systemd/system/networking.service.d/30_whonix-firewall-fail-closed.conf
-  mkdir --parents /run/anon-firewall
-  touch /run/anon-firewall/network-permitted.status
-  mkdir --parents /run/whonix_firewall
+  touch /run/whonix_firewall/network-permitted.status
   if [ -e /run/whonix_firewall/first_run_current_boot.status ]; then
     touch /run/whonix_firewall/consecutive_run.status
     return 0

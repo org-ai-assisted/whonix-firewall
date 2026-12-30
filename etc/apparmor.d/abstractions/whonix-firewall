@@ -87,7 +87,6 @@
   /run/log/journal/{,**} r,
   /var/log/journal/{,**} r,
   /run/sdwdate/{,**} rw,
-  owner /run/anon-firewall/{,**} rw,
   owner /run/whonix_firewall/{,**} rw,
   owner /run/qubes-service/ rw,
   owner /run/qubes-service/* w,

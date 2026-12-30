@@ -23,8 +23,8 @@ true "
 if [ "$1" = "upgrade" ] \
   && [ -x "$(type -P systemctl)" ] \
   && systemctl --quiet is-active whonix-firewall.service; then
-  mkdir --parents /run/anon-firewall
-  touch /run/anon-firewall/network-permitted.status
+  mkdir --parents /run/whonix_firewall
+  touch /run/whonix_firewall/network-permitted.status
 fi
 
 true "INFO: debhelper beginning here."

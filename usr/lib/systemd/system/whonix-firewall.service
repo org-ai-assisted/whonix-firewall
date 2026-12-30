@@ -16,9 +16,9 @@
 ## (Does nothing inside Qubes TemplateVMs.)
 ##
 ## If loading Whonix Firewall fails, creates
-## <code>/run/anon-firewall/failed.status</code>.
+## <code>/run/whonix_firewall/failed.status</code>.
 ##
-## Creates <code>/run/anon-firewall/network-permitted.status</code> once the
+## Creates <code>/run/whonix_firewall/network-permitted.status</code> once the
 ## firewall or its lockdown is loaded. This allows the network to be accessed.
 #### meta end
 
