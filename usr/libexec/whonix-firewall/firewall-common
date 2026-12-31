@@ -496,7 +496,6 @@ nft_input_rules_gateway() {
       local workstation_dest_socksified_ipv6_item
       for workstation_dest_socksified_ipv6_item in ${WORKSTATION_DEST_SOCKSIFIED_IPV6}; do
         ${nftables_cmd} add rule inet nat prerouting iifname "${int_if_item}" ip6 daddr "${workstation_dest_socksified_ipv6_item}" tcp dport "${CONTROL_PORT_FILTER_PROXY_PORT}" counter redirect to :"${CONTROL_PORT_FILTER_PROXY_PORT}"
-        ## TODO: IPv6 test
       done
     fi
 
@@ -513,7 +512,6 @@ nft_input_rules_gateway() {
         for workstation_dest_socksified_ipv6_item in ${WORKSTATION_DEST_SOCKSIFIED_IPV6}; do
           true "socks_port_item: ${socks_port_item}"
           ${nftables_cmd} add rule inet nat prerouting iifname "${int_if_item}" ip6 daddr "${workstation_dest_socksified_ipv6_item}" tcp dport "${socks_port_item}" counter redirect to :"${socks_port_item}"
-          ## TODO: IPv6 test
         done
       done
       ## Redirect ports 9152-9229 prepared for user custom applications.
@@ -524,7 +522,6 @@ nft_input_rules_gateway() {
       local workstation_dest_socksified_ipv6_item
       for workstation_dest_socksified_ipv6_item in ${WORKSTATION_DEST_SOCKSIFIED_IPV6}; do
         ${nftables_cmd} add rule inet nat prerouting iifname "${int_if_item}" ip6 daddr "${workstation_dest_socksified_ipv6_item}" tcp dport 9152-9229 counter redirect
-        ## TODO: IPv6 test
       done
     else
       output_cmd "INFO: WORKSTATION_ALLOW_SOCKSIFIED='${WORKSTATION_ALLOW_SOCKSIFIED}', Socks Ports will not be opened"
@@ -577,7 +574,6 @@ qubes_gateway() {
       ${nftables_cmd} add rule inet nat output ip6 nexthdr udp skuid vm-updates ct state new counter dnat to "[::1]:${DNS_PORT_GATEWAY}"
       ${nftables_cmd} add rule inet nat output ip protocol tcp skuid vm-updates ct state new counter dnat to "127.0.0.1:${TRANS_PORT_GATEWAY}"
       ${nftables_cmd} add rule inet nat output ip6 nexthdr tcp skuid vm-updates ct state new counter dnat to "[::1]:${TRANS_PORT_GATEWAY}"
-      ## TODO: IPv6: test
     fi
   fi
 }

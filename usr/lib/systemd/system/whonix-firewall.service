@@ -33,8 +33,7 @@ Wants=network-pre.target
 
 ## Preventing race condition with
 ## /etc/xdg/autostart/qubes-whonixsetup.desktop.
-## TODO: performance
-## Not the most efficient / clean solution.
+## This delays the start of graphical applications until the firewall is loaded.
 ## https://forums.whonix.org/t/fix-etc-xdg-autostart-vs-systemd-race-condition/18979
 Before=qubes-gui-agent.service
 
