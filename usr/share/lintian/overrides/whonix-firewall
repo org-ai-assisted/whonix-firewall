@@ -3,3 +3,5 @@ whonix-firewall: desktop-command-not-in-package usr/libexec/helper-scripts/termi
 
 ## nft is the right interpreter here
 whonix-firewall: unusual-interpreter /usr/sbin/nft [usr/libexec/whonix-firewall/lockdown.nft]
+whonix-firewall: unusual-interpreter /usr/sbin/nft [usr/libexec/whonix-firewall/timesync-gate-gateway.nft]
+whonix-firewall: unusual-interpreter /usr/sbin/nft [usr/libexec/whonix-firewall/timesync-gate-workstation.nft]
