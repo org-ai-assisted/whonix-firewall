@@ -18,9 +18,6 @@
 ##       Some things like dropping invalid packages, should be shared in
 ##       /usr/libexec/whonix-firewall/firewall-common
 
-## TODO:
-## - Should allow unlimited TCP/UDP/IPv6 traffic on the virtual external interface (OnionCat / OpenVPN).
-
 ## source for some rules:
 ## https://www.cyberciti.biz/faq/ip6tables-ipv6-firewall-for-linux/
 
@@ -234,7 +231,11 @@ nft_output() {
   ## if TUNNEL_FIREWALL_ENABLE mode is enabled.
   ## DISABLED BY DEFAULT.
   if [ "${TUNNEL_FIREWALL_ENABLE}" = "true" ]; then
-    ## Connections to VPN servers are allowed,
+    ## Traffic inside the tunnel (OpenVPN, OnionCat) is unrestricted: TCP, UDP and
+    ## all other protocols, over IPv4 and IPv6. What leaves the machine is the
+    ## traffic of the tunnel software, which runs as TUNNEL_USER, see the next rule.
+    ## Without TUNNEL_FIREWALL_ENABLE, the VPN interface has no exception: only TCP
+    ## and DNS may leave, unless firewall_allow_udp is set.
     ${nftables_cmd} add rule inet filter output oifname "${VPN_INTERFACE}" counter accept
     if [ -n "${TUNNEL_USER}" ]; then
       ${nftables_cmd} add rule inet filter output skuid "${TUNNEL_USER}" counter accept
