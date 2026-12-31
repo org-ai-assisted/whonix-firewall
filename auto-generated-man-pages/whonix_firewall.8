@@ -7,6 +7,18 @@
 \fBwhonix_firewall\fR
 .SH "DESCRIPTION"
 Gets autostarted by default\. Only useful to start manually, if you changed settings in \fB/etc/whonix_firewall\.d/\fR configuration folder and did not restart\.
+.SH "BLOCK NETWORKING UNTIL TIME SYNC"
+Disabled by default\. To enable, on Whonix\-Gateway and Whonix\-Workstation:
+.P
+\fBsudo systemctl enable whonix\-firewall\-timesync\.path\fR
+.P
+From the next boot on, only sdwdate can connect through Tor until it has set the clock\. Then the full firewall is loaded automatically\. Not supported together with \fBVPN_FIREWALL=1\fR or \fBTUNNEL_FIREWALL_ENABLE=true\fR: networking stays blocked\.
+.P
+To stop waiting and to disable it:
+.P
+\fBsudo systemctl disable \-\-now whonix\-firewall\-timesync\.path\fR
+.P
+\fBsudo systemctl restart whonix\-firewall\fR
 .SH "RETURN VALUES"
 0 Success
 .P

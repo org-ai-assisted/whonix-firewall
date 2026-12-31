@@ -16,7 +16,10 @@
 ## (Does nothing inside Qubes TemplateVMs.)
 ##
 ## If loading Whonix Firewall fails, creates
-## <code>/run/anon-firewall/failed.status</code>.
+## <code>/run/whonix_firewall/failed.status</code>.
+##
+## Creates <code>/run/whonix_firewall/network-permitted.status</code> once the
+## firewall or its lockdown is loaded. This allows the network to be accessed.
 #### meta end
 
 [Unit]
@@ -30,8 +33,7 @@ Wants=network-pre.target
 
 ## Preventing race condition with
 ## /etc/xdg/autostart/qubes-whonixsetup.desktop.
-## TODO: performance
-## Not the most efficient / clean solution.
+## This delays the start of graphical applications until the firewall is loaded.
 ## https://forums.whonix.org/t/fix-etc-xdg-autostart-vs-systemd-race-condition/18979
 Before=qubes-gui-agent.service
 
@@ -52,6 +54,10 @@ After=systemd-modules-load.service
 
 Before=shutdown.target
 Conflicts=shutdown.target
+
+## Without it, systemd refuses the sixth start within 10 seconds, and the rules
+## loaded before stay: no gate on suspend, or no networking after time sync.
+StartLimitIntervalSec=0
 
 [Service]
 Type=oneshot

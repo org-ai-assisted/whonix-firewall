@@ -1,0 +1,66 @@
+## Copyright (C) 2026 - 2026 ENCRYPTED SUPPORT LLC <adrelanos@whonix.org>
+## See the file COPYING for copying conditions.
+
+## Shows reviewers how a PR changes the generated nft scripts. The tests
+## themselves run in consumer-dist-ai-tests.yml.
+
+name: nft rules diff
+
+on:
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  nft-diff:
+    name: Diff nft rules vs base branch
+    ## CI runs only where we enabled it. Unset variable -> the job is
+    ## skipped, no runner is allocated, and the run stays green.
+    if: vars.CI_ENABLED_ORG_AI_ASSISTED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Install genmkfile + helper-scripts
+        uses: org-ai-assisted/developer-meta-files/.github/actions/install-deps@ai
+
+      - name: Checkout PR branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+          path: pr
+
+      - name: Checkout base branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.base.ref }}
+          path: base
+
+      - name: Resolve dist-ai ref (same-named, else ai line)
+        id: resolve_dist_ai
+        uses: org-ai-assisted/developer-meta-files/.github/actions/resolve-companion-ref@ai
+
+      - name: Checkout dist-ai
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: org-ai-assisted/dist-ai
+          ref: ${{ steps.resolve_dist_ai.outputs.ref }}
+          path: dist-ai
+          persist-credentials: false
+
+      - name: Diff base vs PR nft scripts
+        run: dist-ai/ci/whonix-firewall-nft-diff.sh base pr nft-scripts
+
+      - name: Upload generated nft scripts
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: nft-diff
+          path: nft-scripts/
+          retention-days: 30

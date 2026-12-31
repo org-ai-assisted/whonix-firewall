@@ -1,0 +1,17 @@
+## Copyright (C) 2026 - 2026 ENCRYPTED SUPPORT LLC <adrelanos@whonix.org>
+## See the file COPYING for copying conditions.
+
+## AI-Assisted
+
+## Per-repo parameters for the derivative-maker consumer CI workflows.
+
+dist-ai-tests:
+  ## firewall-common sources helper-scripts.
+  helper-scripts: true
+  ## sudo: the runner denies unprivileged user namespaces.
+  ## debhelper, systemd: which units the package enables.
+  ## systemd-container: suspend and resume in a container.
+  apt-packages: "debhelper iproute2 jq nftables sudo systemd systemd-container"
+  ## Enforces the AppArmor profiles, which needs a Qubes VM.
+  allow-skip:
+    - whonix-firewall-tests-apparmor

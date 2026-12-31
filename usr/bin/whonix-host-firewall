@@ -12,8 +12,7 @@ set -o pipefail
 set -o errtrace
 shopt -s inherit_errexit
 shopt -s shift_verbose
-
-set -eu -o pipefail -o errtrace
+export LC_ALL=C
 
 # shellcheck source=../libexec/whonix-firewall/firewall-common
 source /usr/libexec/whonix-firewall/firewall-common
@@ -23,7 +22,7 @@ variables_defaults(){
 
   ## 10.0.2.2/24: VirtualBox DHCP
   [ -n "${NON_TOR_GATEWAY:-}" ] || NON_TOR_GATEWAY="192.168.1.0/24 192.168.0.0/24 127.0.0.0/8 10.152.152.0/24 10.0.2.2/24"
-  [ -n "${NON_TOR_GATEWAY_IP6:-}" ] || NON_TOR_GATEWAY_IP6="::1/128 fd19:c33d:88bc::0/96 ::ffff:192.168.1.0/120 ::ffff:192.168.0.0/120 ::ffff:127.0.0.0/104 ::ffff:10.152.152.0/120 ::ffff:10.0.2.2/120"
+  [ -n "${NON_TOR_GATEWAY_IP6:-}" ] || NON_TOR_GATEWAY_IP6="::1/128 fd19:c33d:88bc::0/96"
 
   ## Space separated list of VPN servers, which Whonix-Gateway is allowed to connect to.
   [ -n "${VPN_SERVERS:-}" ] || VPN_SERVERS="198.252.153.26"
@@ -31,7 +30,7 @@ variables_defaults(){
   ## Destinations you do not routed through VPN, only for Whonix-Gateway.
   ## 10.0.2.2/24: VirtualBox DHCP
   [ -n "${LOCAL_NET:-}" ] || LOCAL_NET="192.168.1.0/24 192.168.0.0/24 127.0.0.0/8 10.152.152.0/24 10.0.2.2/24"
-  [ -n "${LOCAL_NET_IP6:-}" ] || LOCAL_NET_IP6="::1/128 fd19:c33d:88bc::0/96 ::ffff:192.168.1.0/120 ::ffff:192.168.0.0/120 ::ffff:127.0.0.0/104 ::ffff:10.152.152.0/120 ::ffff:10.0.2.2/120"
+  [ -n "${LOCAL_NET_IP6:-}" ] || LOCAL_NET_IP6="::1/128 fd19:c33d:88bc::0/96"
 
   [ -n "${GATEWAY_ALLOW_INCOMING_RELATED_STATE:-}" ] || GATEWAY_ALLOW_INCOMING_RELATED_STATE=""
   [ -n "${GATEWAY_ALLOW_INCOMING_ICMP:-}" ] || GATEWAY_ALLOW_INCOMING_ICMP=0
@@ -41,7 +40,7 @@ variables_defaults(){
   [ -n "${GATEWAY_ALLOW_INCOMING_FLASHPROXY:-}" ] || GATEWAY_ALLOW_INCOMING_FLASHPROXY="0"
   [ -n "${FLASHPROXY_PORT:-}" ] || FLASHPROXY_PORT="9000"
 
-  ## Variables required by nft_input_rules_gateway() in full mode.
+  ## Variables required by nft_input_rules_gateway().
   [ -n "${GATEWAY_ALLOW_INCOMING_DIR_PORT:-}" ] || GATEWAY_ALLOW_INCOMING_DIR_PORT=0
   [ -n "${GATEWAY_ALLOW_INCOMING_OR_PORT:-}" ] || GATEWAY_ALLOW_INCOMING_OR_PORT=0
   [ -n "${DIR_PORT:-}" ] || DIR_PORT=80
@@ -63,23 +62,14 @@ variables_defaults(){
 }
 
 nft_defaults(){
-  ## Flush old rules.
-  ## Using delete (not flush) to ensure a clean slate.
-  ## flush only removes rules but keeps chains intact,
-  ## which could leave stale chains from previous configurations.
-  ## delete removes the entire table including all chains.
-  ## Pattern: add (ensure exists) -> delete -> add (recreate empty).
+  ## Flush old rules. The filter chains stay, see lockdown.nft.
   ${nftables_cmd} add table inet nat
   ${nftables_cmd} add table inet filter
   ${nftables_cmd} add table ip6 nat
 
-  ${nftables_cmd} delete table inet nat
-  ${nftables_cmd} delete table inet filter
-  ${nftables_cmd} delete table ip6 nat
-
-  ${nftables_cmd} add table inet nat
-  ${nftables_cmd} add table inet filter
-  ${nftables_cmd} add table ip6 nat
+  ${nftables_cmd} flush table inet nat
+  ${nftables_cmd} flush table inet filter
+  ${nftables_cmd} flush table ip6 nat
 
   ## Set secure defaults.
   ${nftables_cmd} "add chain inet filter input { type filter hook input priority 0; policy drop; }"
@@ -199,8 +189,6 @@ NO_REJECT_INVALID_OUTGOING_PACKAGES
 VPN_FIREWALL
 VPN_INTERFACE
 VPN_SERVERS
-firewall_mode
-firewall_mode_detected
 info_enabled
 source_only
 "
@@ -215,7 +203,6 @@ main() {
   variables_defaults
   set -f
   nft_script_header
-  firewall_mode_detection
   print_variables
   nft_defaults
   nft_drop_invalid_incoming_packages

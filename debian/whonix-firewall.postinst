@@ -18,23 +18,29 @@ if [ -f /usr/libexec/helper-scripts/pre.bsh ]; then
   source /usr/libexec/helper-scripts/pre.bsh
 fi
 
-set -e
+set -o errexit
+set -o nounset
+set -o pipefail
+set -o errtrace
+shopt -s inherit_errexit
+shopt -s shift_verbose
+export LC_ALL=C
 
 true "
 #####################################################################
-## INFO: BEGIN: $DPKG_MAINTSCRIPT_PACKAGE $DPKG_MAINTSCRIPT_NAME $@
+## INFO: BEGIN: ${DPKG_MAINTSCRIPT_PACKAGE:-} ${DPKG_MAINTSCRIPT_NAME:-} $*
 #####################################################################
 "
 
 case "$1" in
   configure)
-    true "INFO: Configuring $DPKG_MAINTSCRIPT_PACKAGE..."
+    true "INFO: Configuring ${DPKG_MAINTSCRIPT_PACKAGE:-}..."
 
     user_account_list="clearnet tunnel notunnel systemcheck sdwdate updatesproxycheck"
-    for user_account in $user_account_list; do
+    for user_account in ${user_account_list}; do
       ## Create users so we do not have to depend on these packages.
       ## https://web.archive.org/web/20150908082420/https://lintian.debian.org/tags/maintainer-script-should-not-use-adduser-system-without-home.html
-      adduser --home "/run/$user_account" --no-create-home --quiet --system --group --shell /bin/false "$user_account" || true
+      adduser --home "/run/${user_account}" --no-create-home --quiet --system --group --shell /bin/false "${user_account}" || true
     done
 
     ## Whonix start menu entry is using:
@@ -47,7 +53,14 @@ case "$1" in
       touch /etc/whonix_firewall.d/50_user.conf || true
     fi
 
-    true "INFO: End configuring $DPKG_MAINTSCRIPT_PACKAGE."
+    ## The package no longer has this unit, so debhelper leaves it running and its
+    ## symlink behind.
+    if [ -z "${DPKG_ROOT:-}" ] && [ -d /run/systemd/system ]; then
+      deb-systemd-invoke stop whonix-firewall-restarter.service 2>/dev/null || true
+    fi
+    deb-systemd-helper purge whonix-firewall-restarter.service || true
+
+    true "INFO: End configuring ${DPKG_MAINTSCRIPT_PACKAGE:-}."
 
     ;;
 
@@ -57,13 +70,16 @@ esac
 
 true "INFO: debhelper beginning here."
 
+## debhelper-generated snippets reference unset positional args.
+set +o nounset
+set +o pipefail
 #DEBHELPER#
 
 true "INFO: Done with debhelper."
 
 true "
 #####################################################################
-## INFO: END  : $DPKG_MAINTSCRIPT_PACKAGE $DPKG_MAINTSCRIPT_NAME $@
+## INFO: END  : ${DPKG_MAINTSCRIPT_PACKAGE:-} ${DPKG_MAINTSCRIPT_NAME:-} $*
 #####################################################################
 "
 

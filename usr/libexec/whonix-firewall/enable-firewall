@@ -28,6 +28,7 @@
 #### category networking and firewall
 #### description
 ## Wrapper to start firewall and create failure status files on failure.
+## Permits network bring-up only once the firewall or its lockdown is loaded.
 #### meta end
 
 set -o errexit
@@ -36,12 +37,14 @@ set -o pipefail
 set -o errtrace
 shopt -s inherit_errexit
 shopt -s shift_verbose
+export LC_ALL=C
 
-nftables_cmd="${nftables_cmd:-nft}"
+firewall_lockdown_nft="${firewall_lockdown_nft:-/usr/libexec/whonix-firewall/lockdown.nft}"
+network_permitted_status=/run/whonix_firewall/network-permitted.status
 
 failed_status_file_create() {
-  mkdir -p /run/anon-firewall || true
-  touch /run/anon-firewall/failed.status || true
+  mkdir -p /run/whonix_firewall || true
+  touch /run/whonix_firewall/failed.status || true
 
   ## Legacy.
   ## mkdir should not be required for Qubes-Whonix, just as a defensive action.
@@ -51,26 +54,27 @@ failed_status_file_create() {
 }
 
 firewall_lockdown() {
-  ## Flush old rules.
-
-  ${nftables_cmd} add table inet nat
-  ${nftables_cmd} add table inet filter
-
-  ${nftables_cmd} delete table inet nat 2>/dev/null || true
-  ${nftables_cmd} delete table inet filter 2>/dev/null || true
-
-  ${nftables_cmd} add table inet nat
-  ${nftables_cmd} add table inet filter
-
-  ## Set secure defaults.
-  ${nftables_cmd} "add chain inet filter input { type filter hook input priority 0; policy drop; }"
-  ${nftables_cmd} "add chain inet filter forward { type filter hook forward priority 0; policy drop; }"
-  ${nftables_cmd} "add chain inet filter output { type filter hook output priority 0; policy drop; }"
+  ## Load the fail-closed ruleset atomically.
+  if nft --file "${firewall_lockdown_nft}"; then
+    return 0
+  fi
+  ## The ruleset keeps existing chains, so it cannot load if one of them has
+  ## another hook or priority. Replace the table, still in a single transaction:
+  ## blocking everything matters more than packets already in flight.
+  ## Read the file first: without its rules, the transaction would only delete
+  ## the loaded firewall.
+  local lockdown_rules
+  lockdown_rules="$(cat -- "${firewall_lockdown_nft}")" || return 1
+  printf '%s\n' 'add table inet filter' 'delete table inet filter' "${lockdown_rules}" | nft --file -
 }
 
 on_failure() {
   failed_status_file_create
-  firewall_lockdown || true
+  if firewall_lockdown; then
+    touch "${network_permitted_status}" || true
+  else
+    safe-rm --force -- "${network_permitted_status}" || true
+  fi
   exit 1
 }
 

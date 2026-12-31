@@ -1,0 +1,58 @@
+#!/bin/bash
+
+## Copyright (C) 2026 - 2026 ENCRYPTED SUPPORT LLC <adrelanos@whonix.org>
+## See the file COPYING for copying conditions.
+
+#### meta start
+#### project Whonix
+#### category time and firewall
+#### description
+## Loads the static ruleset that blocks networking until sdwdate has set the
+## clock. Called by <code>whonix_firewall</code>.
+#### meta end
+
+set -o errexit
+set -o nounset
+set -o pipefail
+set -o errtrace
+shopt -s inherit_errexit
+shopt -s shift_verbose
+export LC_ALL=C
+
+# shellcheck source=./firewall-common
+source /usr/libexec/whonix-firewall/firewall-common
+
+role="${1:?usage: timesync-gate gateway|workstation [options]}"
+shift
+get_options "$@"
+if [ "${source_only}" = "1" ]; then
+  # shellcheck disable=SC2317  # reached if this script is not sourced
+  return 0 2>/dev/null || exit 0
+fi
+
+source_config_folder
+common_variables_defaults_post
+
+## The gate would let Tor or sdwdate connect without the VPN.
+if [ "${VPN_FIREWALL}" = "1" ]; then
+  output_cmd "ERROR: whonix-firewall-timesync.path does not support VPN_FIREWALL=1 or TUNNEL_FIREWALL_ENABLE=true." >&2
+  output_cmd "ERROR: To load the firewall without waiting for time sync: systemctl disable --now whonix-firewall-timesync.path && systemctl restart whonix-firewall" >&2
+  error_handler
+fi
+
+firewall_script="/usr/libexec/whonix-firewall/timesync-gate-${role}.nft"
+nft_check
+nft_load
+status_files
+
+## Otherwise the unit might still be active from an earlier time sync, and the
+## path unit could not start it. The path unit itself does not run yet if the user
+## enabled it without '--now'.
+if [ ! "${dry_run}" = "1" ]; then
+  systemctl --no-pager --no-block stop whonix-firewall-timesync.service
+  systemctl --no-pager --no-block start whonix-firewall-timesync.path
+fi
+
+output_cmd "OK: Networking of this ${role} is blocked until sdwdate has set the clock."
+output_cmd "OK: To unblock it now: systemctl disable --now whonix-firewall-timesync.path && systemctl restart whonix-firewall"
+end

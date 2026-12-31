@@ -17,15 +17,45 @@ set -o pipefail
 set -o errtrace
 shopt -s inherit_errexit
 shopt -s shift_verbose
+export LC_ALL=C
 
-set -eu -o pipefail -o errtrace
+## Whether networking has to stay blocked because the clock is not set yet.
+## The setting is whether the unit is enabled, the state is the file of sdwdate.
+timesync_gate_wanted() {
+  if [ -e /run/sdwdate/first_success ]; then
+    return 1
+  fi
+  local setting
+  ## Exits non-zero for a disabled unit, too.
+  ## --root=/ reads the files: no answer from systemd would mean a lockdown.
+  setting="$(systemctl --root=/ is-enabled whonix-firewall-timesync.path)" || true
+  case "${setting}" in
+    enabled | enabled-runtime)
+      return 0
+      ;;
+    disabled | masked | masked-runtime)
+      return 1
+      ;;
+  esac
+  printf '%s\n' "ERROR: Cannot tell whether whonix-firewall-timesync.path is enabled, got '${setting}'." >&2
+  exit 1
+}
 
+## sdwdate does not run in a TemplateVM, so the gate would never open there.
 if [ -f "/run/qubes/this-is-templatevm" ]; then
   whonix-workstation-firewall "$@"
 elif [ -f "/usr/share/anon-gw-base-files/gateway" ]; then
-  whonix-gateway-firewall "$@"
+  if timesync_gate_wanted; then
+    /usr/libexec/whonix-firewall/timesync-gate gateway "$@"
+  else
+    whonix-gateway-firewall "$@"
+  fi
 elif [ -f "/usr/share/anon-ws-base-files/workstation" ]; then
-  whonix-workstation-firewall "$@"
+  if timesync_gate_wanted; then
+    /usr/libexec/whonix-firewall/timesync-gate workstation "$@"
+  else
+    whonix-workstation-firewall "$@"
+  fi
 elif [ -f "/usr/share/libvirt-dist/marker" ]; then
   whonix-host-firewall "$@"
 else

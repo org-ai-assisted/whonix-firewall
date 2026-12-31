@@ -1,0 +1,43 @@
+#!/bin/bash
+
+## Copyright (C) 2026 - 2026 ENCRYPTED SUPPORT LLC <adrelanos@whonix.org>
+## See the file COPYING for copying conditions.
+
+## DPKG_MAINTSCRIPT_* provided by the dpkg maintainer-script environment
+# shellcheck disable=SC2154
+
+## style-ok: no-strict - Debian package maintainer script.
+
+if [ -f /usr/libexec/helper-scripts/pre.bsh ]; then
+   source /usr/libexec/helper-scripts/pre.bsh
+fi
+
+set -o errexit
+
+true "
+#####################################################################
+## INFO: BEGIN: ${DPKG_MAINTSCRIPT_PACKAGE} ${DPKG_MAINTSCRIPT_NAME} $*
+#####################################################################
+"
+
+if [ "$1" = "upgrade" ] \
+  && [ -x "$(type -P systemctl)" ] \
+  && systemctl --quiet is-active whonix-firewall.service; then
+  mkdir --parents /run/whonix_firewall
+  touch /run/whonix_firewall/network-permitted.status
+fi
+
+true "INFO: debhelper beginning here."
+
+#DEBHELPER#
+
+true "INFO: Done with debhelper."
+
+true "
+#####################################################################
+## INFO: END  : ${DPKG_MAINTSCRIPT_PACKAGE} ${DPKG_MAINTSCRIPT_NAME} $*
+#####################################################################
+"
+
+## Explicitly "exit 0", so eventually trapped errors can be ignored.
+exit 0
